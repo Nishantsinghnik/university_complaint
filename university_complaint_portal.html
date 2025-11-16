@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Complaint Register</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+    }
+
+    header {
+      background: #004aad;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav button {
+      background: white;
+      color: #004aad;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      margin: 0 5px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    nav button.active {
+      background: #002d6b;
+      color: white;
+    }
+
+    main {
+      max-width: 750px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      color: #004aad;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button[type="submit"] {
+      background: #004aad;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .complaint-card {
+      padding: 15px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      margin-bottom: 12px;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px 5px 0 0;
+      font-size: 14px;
+    }
+
+    .edit-btn {
+      background: #ffc107;
+      color: black;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: gray;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Deenbandhu Chhotu Ram University of Science and Technology</h1>
+    <nav>
+      <button id="registerTab" class="active">Register Complaint</button>
+      <button id="complaintsTab">All Complaints</button>
+      <button id="adminTab">Admin Panel</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- REGISTER COMPLAINT -->
+    <section id="registerSection">
+      <h2>Register a Complaint</h2>
+      <form id="complaintForm">
+        <div class="form-group"><label>Name:</label><input type="text" id="name" required /></div>
+        <div class="form-group"><label for="age">Age</label><input id="age" name="age" type="number" min="0"></div>
+        <div class="form-group"><label>Phone No:</label><input type="tel" id="phone" required /></div>
+        <div class="form-group"><label>Batch:</label><input type="text" id="batch" required /></div>
+        <div class="form-group"><label>Roll No:</label><input type="text" id="rollno" required /></div>
+        <div class="form-group"><label>Branch:</label><input type="text" id="branch" required /></div>
+        <div class="form-group"><label>Complaint:</label><textarea id="complaint" rows="4" required></textarea></div>
+        <button type="submit">Submit Complaint</button>
+      </form>
+    </section>
+
+    <!-- ALL COMPLAINTS -->
+    <section id="complaintsSection" class="hidden">
+      <h2>All Complaints</h2>
+      <div id="complaintsList"></div>
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section id="adminLoginSection" class="hidden">
+      <h2>Admin Login</h2>
+
+      <label>Login ID:</label>
+      <input type="text" id="adminID" placeholder="Enter Login ID">
+
+      <br><br>
+
+      <label>Password:</label>
+      <input type="password" id="adminPassword" placeholder="Enter Password">
+
+      <br><br>
+
+      <button onclick="adminLogin()">Login</button>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="adminPanelSection" class="hidden">
+      <h2>Admin Panel (Edit & Delete Complaints)</h2>
+      <div id="adminComplaintsList"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2025 University Complaint Portal</p>
+  </footer>
+
+ <script>
+  const registerTab = document.getElementById("registerTab");
+  const complaintsTab = document.getElementById("complaintsTab");
+  const adminTab = document.getElementById("adminTab");
+
+  const registerSection = document.getElementById("registerSection");
+  const complaintsSection = document.getElementById("complaintsSection");
+  const adminLoginSection = document.getElementById("adminLoginSection");
+  const adminPanelSection = document.getElementById("adminPanelSection");
+
+  const complaintsList = document.getElementById("complaintsList");
+  const adminComplaintsList = document.getElementById("adminComplaintsList");
+
+  let complaints = JSON.parse(localStorage.getItem("complaints")) || [];
+
+  // TAB SWITCHING
+  registerTab.onclick = () => showSection("register");
+  complaintsTab.onclick = () => showSection("complaints");
+  adminTab.onclick = () => showSection("adminLogin");
+
+  function showSection(section) {
+    registerSection.classList.add("hidden");
+    complaintsSection.classList.add("hidden");
+    adminLoginSection.classList.add("hidden");
+    adminPanelSection.classList.add("hidden");
+
+    registerTab.classList.remove("active");
+    complaintsTab.classList.remove("active");
+    adminTab.classList.remove("active");
+
+    if (section === "register") {
+      registerSection.classList.remove("hidden");
+      registerTab.classList.add("active");
+    }
+    if (section === "complaints") {
+      complaintsSection.classList.remove("hidden");
+      complaintsTab.classList.add("active");
+      showComplaints();
+    }
+    if (section === "adminLogin") {
+      adminLoginSection.classList.remove("hidden");
+      adminTab.classList.add("active");
+    }
+    if (section === "adminPanel") {
+      adminPanelSection.classList.remove("hidden");
+      adminTab.classList.add("active");
+      showAdminComplaints();
+    }
+  }
+
+  // FORM SUBMIT + EMAIL SEND
+  document.getElementById("complaintForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const data = {
+      name: document.getElementById("name").value,
+      age: document.getElementById("age").value,
+      phone: document.getElementById("phone").value,
+      batch: document.getElementById("batch").value,
+      rollno: document.getElementById("rollno").value,
+      branch: document.getElementById("branch").value,
+      complaint: document.getElementById("complaint").value,
+      date: new Date().toLocaleString()
+    };
+
+    // Save to localStorage
+    complaints.push(data);
+    localStorage.setItem("complaints", JSON.stringify(complaints));
+
+    // 🔥 SEND EMAIL TO BACKEND
+    sendEmail(data);
+
+    alert("Complaint submitted successfully!");
+    e.target.reset();
+  });
+
+  // SHOW COMPLAINTS
+  function showComplaints() {
+    complaintsList.innerHTML = "";
+
+    if (complaints.length === 0) {
+      complaintsList.innerHTML = "<p>No complaints registered yet.</p>";
+      return;
+    }
+
+    complaints.forEach((c) => {
+      const div = document.createElement("div");
+      div.className = "complaint-card";
+
+      div.innerHTML = `
+        <strong>Name:</strong> ${c.name}<br>
+        <strong>Age:</strong> ${c.age}<br>
+        <strong>Phone:</strong> ${c.phone}<br>
+        <strong>Batch:</strong> ${c.batch}<br>
+        <strong>Roll No:</strong> ${c.rollno}<br>
+        <strong>Branch:</strong> ${c.branch}<br>
+        <strong>Date:</strong> ${c.date}<br>
+        <hr>
+        <strong>Complaint:</strong><br>${c.complaint}
+      `;
+
+      complaintsList.appendChild(div);
+    });
+  }
+
+  // ADMIN LOGIN
+  function adminLogin() {
+    const id = document.getElementById("adminID").value;
+    const pass = document.getElementById("adminPassword").value;
+
+    if (id === "shivanisharma@admin" && pass === "Admin@1234") {
+      showSection("adminPanel");
+    } else {
+      alert("Invalid Login ID or Password!");
+    }
+  }
+
+  // ADMIN PANEL CONTROL
+  function showAdminComplaints() {
+    adminComplaintsList.innerHTML = "";
+
+    complaints.forEach((c, index) => {
+      let card = document.createElement("div");
+      card.className = "complaint-card";
+
+      card.innerHTML = `
+        <strong>Name:</strong> <input id="name${index}" value="${c.name}" /><br>
+        <strong>Age:</strong> <input id="age${index}" value="${c.age}" /><br>
+        <strong>Phone:</strong> <input id="phone${index}" value="${c.phone}" /><br>
+        <strong>Batch:</strong> <input id="batch${index}" value="${c.batch}" /><br>
+        <strong>Roll No:</strong> <input id="rollno${index}" value="${c.rollno}" /><br>
+        <strong>Branch:</strong> <input id="branch${index}" value="${c.branch}" /><br>
+        <strong>Date:</strong> ${c.date}<br><br>
+        <strong>Complaint:</strong><br>
+        <textarea id="complaint${index}" rows="3">${c.complaint}</textarea><br>
+
+        <button class="btn-small edit-btn" onclick="updateComplaint(${index})">Save Changes</button>
+        <button class="btn-small delete-btn" onclick="deleteComplaint(${index})">Delete</button>
+      `;
+
+      adminComplaintsList.appendChild(card);
+    });
+  }
+
+  function updateComplaint(index) {
+    complaints[index].name = document.getElementById("name" + index).value;
+    complaints[index].age = document.getElementById("age" + index).value;
+    complaints[index].phone = document.getElementById("phone" + index).value;
+    complaints[index].batch = document.getElementById("batch" + index).value;
+    complaints[index].rollno = document.getElementById("rollno" + index).value;
+    complaints[index].branch = document.getElementById("branch" + index).value;
+    complaints[index].complaint = document.getElementById("complaint" + index).value;
+
+    localStorage.setItem("complaints", JSON.stringify(complaints));
+    alert("Complaint Updated Successfully!");
+    showAdminComplaints();
+  }
+
+  function deleteComplaint(index) {
+    if (!confirm("Are you sure you want to delete this complaint?")) return;
+
+    complaints.splice(index, 1);
+    localStorage.setItem("complaints", JSON.stringify(complaints));
+
+    showAdminComplaints();
+    alert("Complaint Deleted Successfully!");
+  }
+
+  // FIXED → EMAIL FUNCTION CALLED FROM FORM SUBMIT
+  function sendEmail(data) {
+    fetch("http://localhost:5000/submit-complaint", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    })
+      .then(res => res.json())
+      .then(response => console.log("Backend:", response))
+      .catch(err => console.error("Email error:", err));
+  }
+</script>
+
+</body>
+
+</html>
